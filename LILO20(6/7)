@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Lilo — Goodbye 2026, Hello 2027</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #fff1f2 0%, #fef3c7 100%);
+      color: #292524;
+      overflow: hidden;
+    }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 460px;
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: 24px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.08);
+    }
+
+    .big-emoji {
+      font-size: 4rem;
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      line-height: 1.3;
+      margin-bottom: 12px;
+      color: #be123c;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      line-height: 1.5;
+      color: #57534e;
+      margin-bottom: 24px;
+    }
+
+    .timer-note {
+      font-size: 0.9rem;
+      color: #78716c;
+      margin-top: 8px;
+    }
+
+    #musicBtn {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 99;
+      background: #ffffff;
+      color: #be123c;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    #expiredView,
+    #prankView,
+    #kiddingView,
+    #riddleView,
+    #questionView,
+    #letterView {
+      display: none;
+    }
+
+    #codeInput {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 999px;
+      border: 1.5px solid #fecdd3;
+      font-size: 1rem;
+      text-align: center;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    #codeInput:focus {
+      border-color: #e11d48;
+    }
+
+    #unlockBtn {
+      background: #e11d48;
+      color: #ffffff;
+      font-size: 1rem;
+      padding: 12px 28px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.35s ease, background-color 0.2s ease;
+    }
+
+    .riddle-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .month-btn {
+      background: #ffe4e6;
+      color: #9f1239;
+      font-size: 1rem;
+      padding: 13px 20px;
+    }
+
+    .month-btn:hover {
+      background: #fecdd3;
+    }
+
+    .riddle-feedback {
+      min-height: 24px;
+      margin-top: 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #be123c;
+    }
+
+    .riddle-feedback.correct {
+      color: #15803d;
+    }
+
+    #continueToQuestionBtn {
+      display: none;
+      margin: 14px auto 0;
+      background: #e11d48;
+      color: #ffffff;
+      font-size: 0.98rem;
+      padding: 12px 24px;
+    }
+
+    .hunt-stage {
+      position: relative;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    #yesBtn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 1;
+      background: #ffe4e6;
+      color: #be123c;
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1;
+      padding: 8px 16px;
+    }
+
+    #yesBtn:hover {
+      background: #fecdd3;
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    #noBtn {
+      position: relative;
+      z-index: 2;
+      background: #e7e5e4;
+      color: #292524;
+      font-size: 2.3rem;
+      padding: 46px 76px;
+      border-radius: 28px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+      touch-action: none;
+      user-select: none;
+    }
+
+    .no-hint {
+      min-height: 44px;
+      margin-top: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.45;
+      color: #be123c;
+    }
+
+    #letterView {
+      text-align: left;
+      max-height: 80vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    #letterView h2 {
+      font-size: 1.45rem;
+      color: #be123c;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    #letterView p {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: #44403c;
+      margin-bottom: 14px;
+    }
+
+    #ytContainer {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0.001;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    #ytContainer iframe {
+      width: 1px;
+      height: 1px;
+      border: 0;
+    }
+
+    .credit {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #f5f5f4;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: #78716c;
+      text-align: center;
+    }
+
+    #celebrationLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 50;
+    }
+
+    .particle {
+      position: fixed;
+      top: -40px;
+      user-select: none;
+      will-change: transform, opacity;
+      animation-name: fallAndSway;
+      animation-timing-function: linear;
+      animation-fill-mode: forwards;
+    }
+
+    .confetti {
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+    }
+
+    @keyframes fallAndSway {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+        opacity: 1;
+      }
+      85% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(var(--drift), 110vh, 0) rotate(var(--spin));
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button id="musicBtn" type="button">🔊 Music On</button>
+  <div id="ytContainer" aria-hidden="true"></div>
+  <div id="celebrationLayer" aria-hidden="true"></div>
+
+  <main class="card">
+    <section id="expiredView">
+      <div class="big-emoji">⏰🔒</div>
+      <h1>This link closed at midnight.</h1>
+      <p class="subtitle">
+        It was only open before 12:00 AM on January 1, 2027. Happy 2027, Lilo!
+      </p>
+    </section>
+
+    <section id="codeView">
+      <div class="big-emoji">🔐💌</div>
+      <h1>Enter the Secret Code</h1>
+      <p class="subtitle">
+        Type the code I sent you to open this link, Lilo.
+      </p>
+      <input
+        id="codeInput"
+        type="text"
+        placeholder="Enter code..."
+        autocomplete="off"
+      />
+      <br />
+      <button id="unlockBtn" type="button">Unlock</button>
+      <p class="riddle-feedback" id="codeError"></p>
+    </section>
+
+    <section id="prankView">
+      <div class="big-emoji">😤🚫</div>
+      <h1>Fuck U Sweetie</h1>
+      <p class="timer-note" id="prankTimer">5s</p>
+    </section>
+
+    <section id="kiddingView">
+      <div class="big-emoji">😂🤭✨</div>
+      <h1>I didn't mean that, I am kidding!</h1>
+      <p class="timer-note" id="kiddingTimer">5s</p>
+    </section>
+
+    <section id="riddleView">
+      <div class="big-emoji">🧩📅</div>
+      <h1>Quick Riddle, Lilo!</h1>
+      <p class="subtitle">
+        Which month did we meet for the very first time?
+      </p>
+      <div class="riddle-options">
+        <button class="month-btn" type="button" data-month="June">June</button>
+        <button class="month-btn" type="button" data-month="July">July</button>
+        <button class="month-btn" type="button" data-month="August">August</button>
+      </div>
+      <p class="riddle-feedback" id="riddleFeedback"></p>
+      <button id="continueToQuestionBtn" type="button">Next →</button>
+    </section>
+
+    <section id="questionView">
+      <h1>Lilo, Goodbye 2026 &amp; Hello 2027 🥂</h1>
+      <p class="subtitle">
+        We made it through another wild year together. Ready to leave 2026 behind and step into 2027 with me, Lilo?
+      </p>
+      <div class="hunt-stage">
+        <button id="yesBtn" type="button">Yes</button>
+        <button id="noBtn" type="button">No</button>
+      </div>
+      <p class="no-hint" id="noHint"></p>
+    </section>
+
+    <section id="letterView">
+      <h2>Dear Lilo,</h2>
+      <p>
+        Six years of friendship with you still feels unreal. 🎉 Thank you for being my best friend through all of it, and for putting up with me even on the days when I am not easy to handle. 🤝 You have stayed patient, kind, and real with me through every stage we have grown through. ✨
+      </p>
+      <p>
+        <strong>Six years of friendship!</strong> That means six years of learning each other's habits, growing up side by side, and choosing to stay close even when life gets busy. 🕰️ You have seen me in my happy moods and in my worst moods, and you never pulled away. 🤍 When I am laughing over nothing, you laugh right alongside me. 😂 When I am quiet, tired, or stuck in a bad mood, you still sit with me and never make me feel like too much. 🫂
+      </p>
+      <p>
+        You care about me in the little things and the big things, and you always stand right by me. 🌟 Knowing I have someone in my corner who listens, protects my peace, and understands me without needing long explanations is rare. 🫶 You love me just as I am through every high and every low. ❤️
+      </p>
+      <p>
+        Having you in my life means more to me than I can ever really put into words. 💖 I am endlessly thankful for every late talk, every joke only we understand, and every time you showed up when it mattered most. 💕 Here is to six years behind us and so many more memories ahead. 🥂
+      </p>
+      <div class="credit">
+        Music provided by Rujay.<br />
+        Instrumental: "Best Friends" by DJBala.<br />
+        Channel: https://youtube.com
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DEADLINE_MS = Date.parse("2027-01-01T00:00:00+02:00");
+    const SECRET_CODE = "LILO2027";
+    const VIDEO_ID = "QmqvYEludGY";
+    const musicBtn = document.getElementById("musicBtn");
+    const expiredView = document.getElementById("expiredView");
+    const codeView = document.getElementById("codeView");
+    const codeInput = document.getElementById("codeInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const codeError = document.getElementById("codeError");
+    const prankView = document.getElementById("prankView");
+    const kiddingView = document.getElementById("kiddingView");
+    const riddleView = document.getElementById("riddleView");
+    const questionView = document.getElementById("questionView");
+    const letterView = document.getElementById("letterView");
+    const ytContainer = document.getElementById("ytContainer");
+    const prankTimer = document.getElementById("prankTimer");
+    const kiddingTimer = document.getElementById("kiddingTimer");
+    const riddleFeedback = document.getElementById("riddleFeedback");
+    const continueToQuestionBtn = document.getElementById("continueToQuestionBtn");
+    const monthButtons = document.querySelectorAll(".month-btn");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const noHint = document.getElementById("noHint");
+    const celebrationLayer = document.getElementById("celebrationLayer");
+
+    let soundEnabled = true;
+    let currentStage = "code";
+
+    function mountLetterMusic() {
+      if (!soundEnabled) {
+        ytContainer.innerHTML = "";
+        return;
+      }
+      const iframe = document.createElement("iframe");
+      const base = ["https:", "", "www.youtube.com", "embed", VIDEO_ID].join("/");
+      iframe.src = `${base}?autoplay=1&loop=1&playlist=${VIDEO_ID}&playsinline=1&rel=0`;
+      iframe.title = "Best Friends — DJBala";
+      iframe.allow = "autoplay; encrypted-media; picture-in-picture";
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      iframe.allowFullscreen = true;
+      ytContainer.replaceChildren(iframe);
+    }
+
+    musicBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      musicBtn.textContent = soundEnabled ? "🔊 Music On" : "🔇 Music Off";
+
+      if (!soundEnabled) {
+        ytContainer.innerHTML = "";
+      } else if (currentStage === "letter") {
+        mountLetterMusic();
+      }
+    });
+
+    if (Date.now() >= DEADLINE_MS) {
+      document.title = "Closed — Midnight Passed";
+      codeView.style.display = "none";
+      prankView.style.display = "none";
+      expiredView.style.display = "block";
+    } else {
+      let showerInterval = null;
+      let showerStopTimeout = null;
+      let started = false;
+
+      function startExperience() {
+        if (started) return;
+        started = true;
+        codeView.style.display = "none";
+        prankView.style.display = "block";
+        currentStage = "prank";
+
+        let prankSeconds = 5;
+        const prankInterval = setInterval(() => {
+          prankSeconds -= 1;
+          if (prankSeconds > 0) {
+            prankTimer.textContent = prankSeconds + "s";
+            return;
+          }
+
+          clearInterval(prankInterval);
+          currentStage = "kidding";
+          prankView.style.display = "none";
+          kiddingView.style.display = "block";
+
+          let kiddingSeconds = 5;
+          const kiddingInterval = setInterval(() => {
+            kiddingSeconds -= 1;
+            if (kiddingSeconds > 0) {
+              kiddingTimer.textContent = kiddingSeconds + "s";
+              return;
+            }
+
+            clearInterval(kiddingInterval);
+            currentStage = "riddle";
+            kiddingView.style.display = "none";
+            riddleView.style.display = "block";
+          }, 1000);
+        }, 1000);
+      }
+
+      function checkCode() {
+        const entered = codeInput.value.trim().toUpperCase();
+        if (entered === SECRET_CODE) {
+          codeError.textContent = "";
+          startExperience();
+        } else {
+          codeError.textContent = "Wrong code! Ask me for the secret code 😉";
+        }
+      }
+
+      unlockBtn.addEventListener("click", checkCode);
+      codeInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          checkCode();
+        }
+      });
+
+      monthButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const picked = btn.dataset.month;
+          if (picked === "June") {
+            riddleFeedback.textContent = "I'm so happy that you remember the month we met for the first time! 💖";
+            riddleFeedback.classList.add("correct");
+            continueToQuestionBtn.style.display = "inline-block";
+          } else {
+            riddleFeedback.textContent = "Wrong! Try again, Lilo 😉";
+            riddleFeedback.classList.remove("correct");
+          }
+        });
+      });
+
+      continueToQuestionBtn.addEventListener("click", () => {
+        currentStage = "question";
+        riddleView.style.display = "none";
+        questionView.style.display = "block";
+      });
+
+      let noTaps = 0;
+      const noOffsets = [
+        "translate(0px, 0px)",
+        "translate(38px, -22px)",
+        "translate(-64px, 34px)",
+        "translate(95px, -58px)"
+      ];
+      const noMessages = [
+        "Do you really not want to complete 2027 with me after six years? If you want to continue, find the opposite of \"No\"... 👀",
+        "Still pressing No after six years? Think: what is the opposite of \"No\"? Move this button to find it! 😉",
+        "If you want to press it, press it (of course you want, right?) 💖"
+      ];
+
+      noBtn.addEventListener("click", () => {
+        noTaps += 1;
+        const step = Math.min(noTaps, noOffsets.length - 1);
+        noBtn.style.transform = noOffsets[step];
+        const msgIndex = Math.min(noTaps - 1, noMessages.length - 1);
+        noHint.textContent = noMessages[msgIndex];
+      });
+
+      function spawnParticle() {
+        const el = document.createElement("span");
+        el.className = "particle";
+
+        const isHeart = Math.random() < 0.55;
+        const hearts = ["❤️", "💖", "💕", "🥂", "✨"];
+        const colors = ["#e11d48", "#fb7185", "#f59e0b", "#facc15", "#f472b6", "#34d399"];
+
+        if (isHeart) {
+          el.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+          el.style.fontSize = 16 + Math.random() * 18 + "px";
+        } else {
+          el.classList.add("confetti");
+          el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        const startX = Math.random() * 100;
+        const drift = (Math.random() - 0.5) * 180;
+        const spin = (Math.random() - 0.5) * 720;
+        const duration = 2.8 + Math.random() * 2.4;
+
+        el.style.left = startX + "vw";
+        el.style.setProperty("--drift", drift + "px");
+        el.style.setProperty("--spin", spin + "deg");
+        el.style.animationDuration = duration + "s";
+
+        celebrationLayer.appendChild(el);
+        setTimeout(() => el.remove(), duration * 1000 + 100);
+      }
+
+      function startCelebration() {
+        clearInterval(showerInterval);
+        clearTimeout(showerStopTimeout);
+
+        for (let i = 0; i < 45; i++) {
+          setTimeout(spawnParticle, i * 45);
+        }
+
+        showerInterval = setInterval(() => {
+          for (let i = 0; i < 3; i++) {
+            spawnParticle();
+          }
+        }, 320);
+
+        showerStopTimeout = setTimeout(() => clearInterval(showerInterval), 9000);
+      }
+
+      yesBtn.addEventListener("click", () => {
+        currentStage = "letter";
+        questionView.style.display = "none";
+        letterView.style.display = "block";
+        letterView.scrollTop = 0;
+        document.body.style.overflow = "auto";
+        mountLetterMusic();
+        startCelebration();
+      });
+    }
+  </script>
+</body>
+</html>
